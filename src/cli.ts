@@ -27,7 +27,13 @@ const app = new Hono()
 // Opens the default browser: Windows uses `start`, macOS `open`, Linux `xdg-open`.
 const openCommand = { win32: 'start ""', darwin: "open" }[process.platform as string] ?? "xdg-open";
 
-serve({ fetch: app.fetch, hostname: "127.0.0.1", port }, () => {
+const server = serve({ fetch: app.fetch, hostname: "127.0.0.1", port }, () => {
   console.log(`AI Usage Dashboard running at ${url}`);
   exec(`${openCommand} ${url}`);
+});
+
+server.on("error", (err: NodeJS.ErrnoException) => {
+  if (err.code !== "EADDRINUSE") throw err;
+  console.log(`Port ${port} is already in use. If the dashboard is already running, it is at ${url}`);
+  exec(`${openCommand} ${url}`, () => process.exit(1));
 });

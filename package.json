@@ -1,7 +1,11 @@
 {
   "name": "ai-usage-dashboard",
   "version": "0.0.1",
+  "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
   "bin": {
     "ai-usage": "dist/cli.js"
   },
@@ -11,7 +15,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && tsc src/cli.ts --outDir dist --module nodenext --target es2023 --skipLibCheck --ignoreConfig --types node",
-    "start": "node dist/cli.js"
+    "start": "node dist/cli.js",
+    "prepare": "npm run build"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

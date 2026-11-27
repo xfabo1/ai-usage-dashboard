@@ -28,11 +28,13 @@ You need [Node.js](https://nodejs.org) 22.13 or newer (developed on Node 24).
 git clone https://github.com/xfabo1/ai-usage-dashboard.git
 cd ai-usage-dashboard
 npm install
-npm run build
-npm start
+npm install -g .
+ai-usage
 ```
 
 Your browser opens at <http://127.0.0.1:4319>. Press Ctrl+C in the terminal to stop.
+
+The global command points at the cloned folder, so keep the folder. After pulling updates, run `npm install` again. To remove the command, run `npm uninstall -g ai-usage-dashboard`. To run without installing, use `npm start`.
 
 The package is not published to npm yet.
 
@@ -60,7 +62,10 @@ src/sources/      one file per tool: reads its logs
 src/limits.ts     reads each tool's plan limits
 src/usage.ts      common record shape and daily totals
 web/              React interface
-docs/             early architecture notes (some of it is still only a plan)
 ```
 
 To add a tool, add a file in `src/sources/` that returns `Usage[]`, include it in the `/api/usage` route in `src/cli.ts`, and add its name and color to `TOOLS` in `web/data.ts`.
+
+## License
+
+[MIT](LICENSE)
