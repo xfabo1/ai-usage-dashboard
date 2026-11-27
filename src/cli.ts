@@ -5,6 +5,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { exec } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { summarize } from "./usage.js";
+import { readLimits } from "./limits.js";
 import { readClaude } from "./sources/claude.js";
 import { readCodex } from "./sources/codex.js";
 import { readAntigravity } from "./sources/antigravity.js";
@@ -14,6 +15,12 @@ const url = `http://127.0.0.1:${port}`;
 const root = fileURLToPath(new URL("./web", import.meta.url));
 
 const app = new Hono()
+  // Only answer requests addressed to this machine (blocks DNS rebinding from other websites).
+  .use("*", async (c, next) => {
+    if (![`127.0.0.1:${port}`, `localhost:${port}`].includes(c.req.header("host") ?? "")) return c.text("Forbidden", 403);
+    await next();
+  })
+  .get("/api/limits", async (c) => c.json(await readLimits()))
   .get("/api/usage", (c) => c.json(summarize([...readClaude(), ...readCodex(), ...readAntigravity()])))
   .use("*", serveStatic({ root }));
 
