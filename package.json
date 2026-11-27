@@ -1,0 +1,30 @@
+{
+  "name": "ai-usage-dashboard",
+  "version": "0.0.1",
+  "type": "module",
+  "bin": {
+    "ai-usage": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && tsc src/cli.ts --outDir dist --module nodenext --target es2023 --skipLibCheck --ignoreConfig --types node",
+    "start": "node dist/cli.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}
