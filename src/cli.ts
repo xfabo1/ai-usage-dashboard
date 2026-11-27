@@ -7,13 +7,14 @@ import { fileURLToPath } from "node:url";
 import { summarize } from "./usage.js";
 import { readClaude } from "./sources/claude.js";
 import { readCodex } from "./sources/codex.js";
+import { readAntigravity } from "./sources/antigravity.js";
 
 const port = 4319;
 const url = `http://127.0.0.1:${port}`;
 const root = fileURLToPath(new URL("./web", import.meta.url));
 
 const app = new Hono()
-  .get("/api/usage", (c) => c.json(summarize([...readClaude(), ...readCodex()])))
+  .get("/api/usage", (c) => c.json(summarize([...readClaude(), ...readCodex(), ...readAntigravity()])))
   .use("*", serveStatic({ root }));
 
 // Opens the default browser: Windows uses `start`, macOS `open`, Linux `xdg-open`.
