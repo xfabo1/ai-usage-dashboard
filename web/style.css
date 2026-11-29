@@ -10,11 +10,12 @@
   --grid: #262624;
   --axis: #3a3a37;
   --focus: #3987e5;
-  /* Chart series. Any pair of the first three stays distinguishable with color blindness
+  /* Chart series. Any pair of the four stays distinguishable with color blindness
      (validated on --surface); everything beyond them is gray "Other". */
   --series-1: #3987e5;
   --series-2: #d95926;
   --series-3: #199e70;
+  --series-4: #b040b0;
   --series-other: #7d7c77;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 14px;
@@ -53,7 +54,7 @@ button { cursor: pointer; }
 .button:disabled { cursor: default; color: var(--muted); }
 
 /* Tabs */
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--border); }
 .tab { display: flex; align-items: center; gap: 8px; background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; color: var(--text-2); white-space: nowrap; margin-bottom: -1px; }
 .tab:hover { color: var(--text); }
 .tab:focus-visible { outline-offset: -2px; }

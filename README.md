@@ -18,6 +18,13 @@ It runs on your computer and reads the logs your tools already write. There is n
 | Claude Code | `~/.claude/projects` | `claude -p /usage` |
 | Codex | `~/.codex/sessions` | the same session logs (as of your last Codex session) |
 | Antigravity CLI | `~/.gemini/antigravity-cli/conversations` | `agy -p /usage` |
+| GitHub Copilot CLI | `~/.copilot/session-store.db` | not read |
+| Gemini CLI * | `~/.gemini/tmp` | not read |
+| Qwen Code * | `~/.qwen/projects` | not read |
+| Grok Build * | `~/.grok/sessions` | not read |
+| opencode 1.x * | `~/.local/share/opencode/opencode.db` | not read |
+
+\* Experimental: written from each tool's source code and not yet checked against real logs. These tools appear in the dashboard only once they have usage.
 
 You only need the tools you use. For limits, the `claude` or `agy` command must be on your `PATH` and signed in.
 
@@ -56,7 +63,9 @@ The package is not published to npm yet.
 - Log formats and `/usage` output are not stable public interfaces, so a tool update can break a reading. Antigravity's log format is undocumented and was worked out from real data.
 - Per-day limit figures are estimates: the weekly percentage is split by each day's total tokens, counting every token type equally. Use on other computers or in other apps is not logged here, so its share is spread over the logged days. The first and last day of a window can be partial.
 - Forecasts assume your average pace since the limit window started.
+- Grok keeps token totals per turn, so a turn that spans midnight counts on the day it ended.
 - Consumer chat apps (ChatGPT, claude.ai, the Gemini app) are not covered.
+- Copilot Chat in VS Code is not covered; only the Copilot command-line tool is.
 - No cost estimates yet.
 - The port is fixed at 4319.
 - Developed and tested on Windows. macOS and Linux have not been tested.
@@ -71,7 +80,7 @@ src/usage.ts      common record shape and daily totals
 web/              React interface
 ```
 
-To add a tool, add a file in `src/sources/` that returns `Usage[]`, include it in the `/api/usage` route in `src/cli.ts`, and add its name and color to `TOOLS` in `web/data.ts`.
+To add a tool, add a file in `src/sources/` that returns `Usage[]`, add it to `sources` in `src/cli.ts`, and add its name and color to `TOOLS` in `web/data.ts`.
 
 ## License
 
