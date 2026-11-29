@@ -37,6 +37,27 @@ function forecast(l: Limit, now: number): { level: Level; used: number; text: st
   };
 }
 
+const percent = (v: number) => (v === 0 ? "0%" : v < 0.1 ? "<0.1%" : `${v.toFixed(1)}%`);
+
+/** Estimated share of a weekly limit per day since it last reset. Bars compare the days with each other. */
+function Days({ days }: { days: NonNullable<Limit["days"]> }) {
+  const max = Math.max(...days.map((d) => d.percent));
+  return (
+    <div className="days">
+      <p className="muted small">Per day since the last reset (estimate)</p>
+      <ul>
+        {days.map((d) => (
+          <li key={d.day}>
+            <span>{new Date(`${d.day}T00:00:00`).toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" })}</span>
+            <div className="share-track" aria-hidden="true"><div className="share-fill" style={{ width: `${(d.percent / max) * 100}%` }} /></div>
+            <span className="num">{percent(d.percent)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function LimitsView({ data, rows }: { data: Limits | null; rows: Row[] }) {
   const now = Date.now();
   const day = today();
@@ -79,6 +100,7 @@ export function LimitsView({ data, rows }: { data: Limits | null; rows: Row[] })
                       </div>
                       <p className="small"><span className={`status ${f.level}`}>{STATUS[f.level]}</span> {f.text}</p>
                       {l.resetsAt !== null && l.resetsAt > now && <p className="muted small">Resets in {span(l.resetsAt - now)} · {when(l.resetsAt)}</p>}
+                      {l.days && <Days days={l.days} />}
                     </div>
                   );
                 })}
@@ -121,7 +143,7 @@ export function LimitsView({ data, rows }: { data: Limits | null; rows: Row[] })
           </table>
         </div>
         <p className="muted small">
-          Limit percentages come from each provider. Providers set 5-hour and weekly limits, not daily or monthly ones. Forecasts are estimates.
+          Limit percentages come from each provider. Providers set 5-hour and weekly limits, not daily or monthly ones. Per-day figures split the weekly percentage by the tokens logged each day. Forecasts and per-day figures are estimates.
         </p>
       </section>
     </>

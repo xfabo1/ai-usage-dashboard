@@ -192,5 +192,8 @@ tbody tr:last-child th { border-bottom: 0; }
 .status.ok { color: #0ca30c; }
 .status.warning { color: #fab219; }
 .status.critical { color: #e66767; }
+.days ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+.days li { display: grid; grid-template-columns: 80px 1fr 44px; align-items: center; gap: 10px; }
+.days .share-track { display: block; }
 @media (max-width: 900px) { .limit-grid { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .tab:first-child { grid-column: 1 / -1; } }

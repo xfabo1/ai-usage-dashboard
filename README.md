@@ -7,6 +7,7 @@ It runs on your computer and reads the logs your tools already write. There is n
 ## Features
 
 - **Limits:** percent used of each 5-hour and weekly limit, when it resets, and a forecast of whether you will hit it at your current pace.
+- **Per day:** under each weekly limit, an estimate of how much of it each day used since the last reset.
 - **Used so far:** tokens and model calls today, this week and this month.
 - **Usage history:** a tab for each tool, charts by day, week or month, and a breakdown by model (input, output, cache read, cache write, model calls).
 
@@ -29,12 +30,17 @@ git clone https://github.com/xfabo1/ai-usage-dashboard.git
 cd ai-usage-dashboard
 npm install
 npm install -g .
+```
+
+That is the one-time setup. From then on, type this in a terminal in any folder:
+
+```sh
 ai-usage
 ```
 
 Your browser opens at <http://127.0.0.1:4319>. Press Ctrl+C in the terminal to stop.
 
-The global command points at the cloned folder, so keep the folder. After pulling updates, run `npm install` again. To remove the command, run `npm uninstall -g ai-usage-dashboard`. To run without installing, use `npm start`.
+The global command points at the cloned folder, so keep the folder. After pulling updates, run `npm install` again. After changing the code yourself, run `npm run build`. If npm warns that it blocked install scripts during `npm install -g .`, you can ignore it: `npm install` has already built the app. To remove the command, run `npm uninstall -g ai-usage-dashboard`. To run without installing, use `npm start`.
 
 The package is not published to npm yet.
 
@@ -48,6 +54,7 @@ The package is not published to npm yet.
 
 - Usage history counts only what is logged on this computer. Claude Code deletes old logs (after 30 days by default), and the dashboard does not keep its own copy yet.
 - Log formats and `/usage` output are not stable public interfaces, so a tool update can break a reading. Antigravity's log format is undocumented and was worked out from real data.
+- Per-day limit figures are estimates: the weekly percentage is split by each day's total tokens, counting every token type equally. Use on other computers or in other apps is not logged here, so its share is spread over the logged days. The first and last day of a window can be partial.
 - Forecasts assume your average pace since the limit window started.
 - Consumer chat apps (ChatGPT, claude.ai, the Gemini app) are not covered.
 - No cost estimates yet.

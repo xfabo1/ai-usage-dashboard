@@ -1,7 +1,7 @@
 import { exec } from "node:child_process";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
-import { readJsonl } from "./usage.js";
+import { readJsonl, type Usage } from "./usage.js";
 
 /** One usage limit window, as reported by the tool's own provider. Times are epoch ms. */
 export interface Limit {
@@ -11,6 +11,7 @@ export interface Limit {
   resetsAt: number | null;
   windowMs: number;
   asOf: number; // when the provider reported it
+  days?: { day: string; percent: number }[]; // weekly limits only, see splitByDay
 }
 
 export interface Limits {
@@ -101,6 +102,35 @@ async function codexLimits(): Promise<Limit[]> {
     windowMs: w.window_minutes * 60_000,
     asOf: Date.parse(latest.timestamp),
   }));
+}
+
+/** Whether a model counts toward a limit: "Weekly (Opus)" or "Weekly · Gemini Models" cover only some. */
+function counts(limit: Limit, model: string) {
+  const scope = limit.name.match(/\((.+)\)|· (.+) [Mm]odels$/);
+  const words = (scope?.[1] ?? scope?.[2])?.toLowerCase().split(/\s+and\s+|\s+/);
+  return !words || words.some((w) => model.toLowerCase().includes(w));
+}
+
+/**
+ * Estimates how much of a weekly limit each day used: the provider's percentage, split by each
+ * day's share of the tokens logged since the window started. Providers report no daily figures.
+ */
+export function splitByDay(limit: Limit, usage: Usage[], now = Date.now()): Limit["days"] {
+  const { resetsAt, windowMs, asOf, usedPercent } = limit;
+  if (windowMs !== WEEK || resetsAt === null || resetsAt <= now || usedPercent <= 0) return undefined;
+  const start = resetsAt - windowMs;
+  const dayOf = (t: Date) => t.toLocaleDateString("sv");
+  const tokens = new Map<string, number>();
+  for (const d = new Date(start); dayOf(d) <= dayOf(new Date(asOf)); d.setDate(d.getDate() + 1)) tokens.set(dayOf(d), 0);
+  let sum = 0;
+  for (const u of usage) {
+    const t = u.time.getTime();
+    if (u.tool !== limit.tool || t < start || t > asOf || !counts(limit, u.model)) continue;
+    const n = u.input + u.output + u.cacheRead + u.cacheWrite;
+    tokens.set(dayOf(u.time), tokens.get(dayOf(u.time))! + n);
+    sum += n;
+  }
+  return sum ? [...tokens].map(([day, n]) => ({ day, percent: (n / sum) * usedPercent })) : undefined;
 }
 
 let cache: { at: number; result: Promise<Limits> } | undefined;
