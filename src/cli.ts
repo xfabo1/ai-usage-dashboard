@@ -9,12 +9,13 @@ import { readLimits, splitByDay } from "./limits.js";
 import { readClaude } from "./sources/claude.js";
 import { readCodex } from "./sources/codex.js";
 import { readAntigravity } from "./sources/antigravity.js";
+import { readCopilot } from "./sources/copilot.js";
 
 const port = 4319;
 const url = `http://127.0.0.1:${port}`;
 const root = fileURLToPath(new URL("./web", import.meta.url));
 
-const readUsage = () => [...readClaude(), ...readCodex(), ...readAntigravity()];
+const readUsage = () => [...readClaude(), ...readCodex(), ...readAntigravity(), ...readCopilot()];
 
 const app = new Hono()
   // Only answer requests addressed to this machine (blocks DNS rebinding from other websites).

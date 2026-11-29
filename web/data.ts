@@ -6,13 +6,15 @@ export type Grain = "day" | "week" | "month";
 export type Series = { key: string; name: string; color: string };
 
 /**
- * Each tool keeps its color everywhere, whatever is filtered. A chart never shows more than
- * three colors plus gray "Other": the first three palette slots are colorblind-safe as any pair.
+ * Each tool keeps its color everywhere, whatever is filtered. The four tool colors are
+ * colorblind-safe as any pair. A model chart shows at most three of them plus gray "Other".
+ * `limits: false` marks a tool whose plan limits are not read, so it gets no limit card.
  */
 export const TOOLS = [
-  { name: "Claude Code", color: "var(--series-2)", path: "~/.claude/projects" },
-  { name: "Codex", color: "var(--series-1)", path: "~/.codex/sessions" },
-  { name: "Antigravity", color: "var(--series-3)", path: "~/.gemini/antigravity-cli/conversations" },
+  { name: "Claude Code", color: "var(--series-2)", path: "~/.claude/projects", limits: true },
+  { name: "Codex", color: "var(--series-1)", path: "~/.codex/sessions", limits: true },
+  { name: "Antigravity", color: "var(--series-3)", path: "~/.gemini/antigravity-cli/conversations", limits: true },
+  { name: "Copilot CLI", color: "var(--series-4)", path: "~/.copilot/session-store.db", limits: false },
 ];
 const SLOTS = ["var(--series-1)", "var(--series-2)", "var(--series-3)"];
 export const OTHER = "var(--series-other)";

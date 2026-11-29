@@ -10,11 +10,12 @@
   --grid: #262624;
   --axis: #3a3a37;
   --focus: #3987e5;
-  /* Chart series. Any pair of the first three stays distinguishable with color blindness
+  /* Chart series. Any pair of the four stays distinguishable with color blindness
      (validated on --surface); everything beyond them is gray "Other". */
   --series-1: #3987e5;
   --series-2: #d95926;
   --series-3: #199e70;
+  --series-4: #b040b0;
   --series-other: #7d7c77;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 14px;

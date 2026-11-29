@@ -73,7 +73,7 @@ export function LimitsView({ data, rows }: { data: Limits | null; rows: Row[] })
         {data === null ? (
           <p className="muted" role="status">Asking each tool for its limits. This takes a few seconds…</p>
         ) : (
-          TOOLS.map((tool) => {
+          TOOLS.filter((t) => t.limits).map((tool) => {
             const limits = data.limits.filter((l) => l.tool === tool.name);
             const asOf = limits[0]?.asOf;
             return (
