@@ -9,13 +9,22 @@ export type Series = { key: string; name: string; color: string };
  * Each tool keeps its color everywhere, whatever is filtered. The four tool colors are
  * colorblind-safe as any pair. A model chart shows at most three of them plus gray "Other".
  * `limits: false` marks a tool whose plan limits are not read, so it gets no limit card.
+ * `optional` tools appear only when they have usage, in gray, and share one "Other tools" series
+ * in the by-tool chart.
  */
 export const TOOLS = [
   { name: "Claude Code", color: "var(--series-2)", path: "~/.claude/projects", limits: true },
   { name: "Codex", color: "var(--series-1)", path: "~/.codex/sessions", limits: true },
   { name: "Antigravity", color: "var(--series-3)", path: "~/.gemini/antigravity-cli/conversations", limits: true },
   { name: "Copilot CLI", color: "var(--series-4)", path: "~/.copilot/session-store.db", limits: false },
+  { name: "Gemini CLI", color: "var(--series-other)", path: "~/.gemini/tmp", limits: false, optional: true },
+  { name: "Qwen Code", color: "var(--series-other)", path: "~/.qwen/projects", limits: false, optional: true },
+  { name: "Grok", color: "var(--series-other)", path: "~/.grok/sessions", limits: false, optional: true },
+  { name: "opencode", color: "var(--series-other)", path: "~/.local/share/opencode/opencode.db", limits: false, optional: true },
 ];
+
+/** The tools to list: the main ones always, optional ones once they have usage. */
+export const shownTools = (rows: Row[]) => TOOLS.filter((t) => !t.optional || rows.some((r) => r.tool === t.name));
 const SLOTS = ["var(--series-1)", "var(--series-2)", "var(--series-3)"];
 export const OTHER = "var(--series-other)";
 

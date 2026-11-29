@@ -10,12 +10,17 @@ import { readClaude } from "./sources/claude.js";
 import { readCodex } from "./sources/codex.js";
 import { readAntigravity } from "./sources/antigravity.js";
 import { readCopilot } from "./sources/copilot.js";
+import { readGemini } from "./sources/gemini.js";
+import { readQwen } from "./sources/qwen.js";
+import { readGrok } from "./sources/grok.js";
+import { readOpencode } from "./sources/opencode.js";
 
 const port = 4319;
 const url = `http://127.0.0.1:${port}`;
 const root = fileURLToPath(new URL("./web", import.meta.url));
 
-const readUsage = () => [...readClaude(), ...readCodex(), ...readAntigravity(), ...readCopilot()];
+const sources = [readClaude, readCodex, readAntigravity, readCopilot, readGemini, readQwen, readGrok, readOpencode];
+const readUsage = () => sources.flatMap((read) => read());
 
 const app = new Hono()
   // Only answer requests addressed to this machine (blocks DNS rebinding from other websites).

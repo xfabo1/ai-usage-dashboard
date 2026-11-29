@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-/** One model call, in the same shape for every tool. */
+/** One model call (or a group of calls, see `calls`), in the same shape for every tool. */
 export interface Usage {
   tool: string;
   model: string;
@@ -10,6 +10,7 @@ export interface Usage {
   output: number;
   cacheRead: number;
   cacheWrite: number;
+  calls?: number; // for logs that only keep totals over several calls; otherwise 1
 }
 
 /** Usage totals and number of model calls for one day, tool and model. */
@@ -36,11 +37,11 @@ export function readJsonl(dir: string): any[][] {
 /** Adds usage up per local day, tool and model, newest day first. */
 export function summarize(usage: Usage[]): Row[] {
   const rows = new Map<string, Row>();
-  for (const { time, ...u } of usage) {
+  for (const { time, calls = 1, ...u } of usage) {
     const day = time.toLocaleDateString("sv"); // YYYY-MM-DD in local time
     const key = `${day}|${u.tool}|${u.model}`;
     const row = rows.get(key) ?? { day, tool: u.tool, model: u.model, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, calls: 0 };
-    row.calls++;
+    row.calls += calls;
     row.input += u.input;
     row.output += u.output;
     row.cacheRead += u.cacheRead;

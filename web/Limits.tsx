@@ -1,5 +1,5 @@
 import type { Limit, Limits } from "../src/limits";
-import { TOOLS, bucketOf, compact, full, sum, today, total, type Row } from "./data";
+import { TOOLS, bucketOf, compact, full, shownTools, sum, today, total, type Row } from "./data";
 
 const when = (t: number) =>
   new Date(t).toLocaleString("en", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -124,7 +124,7 @@ export function LimitsView({ data, rows }: { data: Limits | null; rows: Row[] })
               </tr>
             </thead>
             <tbody>
-              {[...TOOLS.map((t) => t.name), "All tools"].map((name) => (
+              {[...shownTools(rows).map((t) => t.name), "All tools"].map((name) => (
                 <tr key={name}>
                   <th scope="row">{name}</th>
                   {periods.map((p) => {

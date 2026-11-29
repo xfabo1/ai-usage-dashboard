@@ -54,7 +54,7 @@ button { cursor: pointer; }
 .button:disabled { cursor: default; color: var(--muted); }
 
 /* Tabs */
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--border); }
 .tab { display: flex; align-items: center; gap: 8px; background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; color: var(--text-2); white-space: nowrap; margin-bottom: -1px; }
 .tab:hover { color: var(--text); }
 .tab:focus-visible { outline-offset: -2px; }

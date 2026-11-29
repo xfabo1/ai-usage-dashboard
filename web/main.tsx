@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { PeriodTable, StackedColumns, type ChartData } from "./Chart";
 import {
   GRAINS, MEASURES, METRICS, OTHER, RANGES, TOOLS, addDays, bucketOf, buckets, compact, full, longLabel, modelSeries, shortLabel,
-  sum, today, total, unitOf, value, type Grain, type Metric, type Row, type Series,
+  shownTools, sum, today, total, unitOf, value, type Grain, type Metric, type Row, type Series,
 } from "./data";
 import { LimitsView } from "./Limits";
 import type { Limits } from "../src/limits";
@@ -12,6 +12,7 @@ import "./style.css";
 const ALL = "All tools";
 const LIMITS = "Limits";
 const TAB_NAMES = [LIMITS, ALL, ...TOOLS.map((t) => t.name)];
+const tabNames = (rows: Row[]) => [LIMITS, ALL, ...shownTools(rows).map((t) => t.name)];
 
 /** View settings live in the URL (#tab=Codex&days=7…), so a refresh or a shared link keeps them. */
 function readHash() {
@@ -70,6 +71,7 @@ function App() {
     );
   }
 
+  if (!tabNames(rows).includes(view.tab)) setView({ ...view, tab: LIMITS, model: "" });
   const tool = TOOLS.find((t) => t.name === view.tab);
   const toolRows = tool ? rows.filter((r) => r.tool === tool.name) : rows;
   const models = [...new Set(toolRows.map((r) => r.model))].sort();
@@ -94,7 +96,7 @@ function App() {
 
       <Tabs rows={rows} days={view.days} tab={view.tab} onChange={(t) => setView((s) => ({ ...s, tab: t, model: "" }))} />
 
-      <div role="tabpanel" id="panel" aria-labelledby={`tab-${TAB_NAMES.indexOf(view.tab)}`} className="panel" aria-busy={status === "loading"}>
+      <div role="tabpanel" id="panel" aria-labelledby={`tab-${tabNames(rows).indexOf(view.tab)}`} className="panel" aria-busy={status === "loading"}>
         {view.tab === LIMITS ? (
           <LimitsView data={limits} rows={rows} />
         ) : toolRows.length === 0 ? (
@@ -149,8 +151,11 @@ function Dashboard({ rows, tool, model, view, set, setView }: {
   const keyOf = (r: Row) => (tool ? r.model : r.tool);
 
   // All tools: one series per tool. One tool: its 3 biggest models + "Other". The table lists every model.
-  const toolSeries = TOOLS.filter((t) => rows.some((r) => r.tool === t.name)).map((t) => ({ key: t.name, ...t }));
-  const colored = tool ? modelSeries(rows) : toolSeries;
+  const toolSeries: Series[] = TOOLS.filter((t) => rows.some((r) => r.tool === t.name)).map((t) => ({ key: t.name, name: t.name, color: t.color }));
+  // In the chart, optional tools share one gray series; it goes last, where unmatched rows are counted.
+  const extras = toolSeries.filter((s) => s.color === OTHER);
+  const grouped = extras.length > 1 ? [...toolSeries.filter((s) => s.color !== OTHER), { key: "Other tools", name: "Other tools", color: OTHER }] : toolSeries;
+  const colored = tool ? modelSeries(rows) : grouped;
   const colorOf = (r: Row) => (tool ? colored.find((s) => s.key === r.model)?.color ?? OTHER : TOOLS.find((t) => t.name === r.tool)!.color);
   const chartSeries: Series[] = model ? [{ key: model, name: model, color: colorOf(current[0] ?? scoped[0]!) }] : colored;
   const usedModels = [...new Set(current.map((r) => r.model))]
@@ -158,7 +163,7 @@ function Dashboard({ rows, tool, model, view, set, setView }: {
     .sort((a, b) => b.t - a.t);
   const tableSeries: Series[] = tool && !model
     ? usedModels.map(({ m }) => ({ key: m, name: m, color: colored.find((s) => s.key === m)?.color ?? OTHER }))
-    : chartSeries.filter((s) => current.some((r) => keyOf(r) === s.key) || s.key === model);
+    : (model ? chartSeries : tool ? colored : toolSeries).filter((s) => current.some((r) => keyOf(r) === s.key) || s.key === model);
 
   const periods = buckets(start, end, grain);
   const matrix = (series: Series[], keyOf: (r: Row) => string): ChartData => {
@@ -345,10 +350,11 @@ function Breakdown({ rows, showTool, colorOf }: { rows: Row[]; showTool: boolean
 
 function Tabs({ rows, days, tab, onChange }: { rows: Row[]; days: number; tab: string; onChange: (t: string) => void }) {
   const start = days ? addDays(today(), 1 - days) : "";
+  const names = tabNames(rows);
   const tokens = (name: string) => sum(rows.filter((r) => (name === ALL || r.tool === name) && r.day >= start), total);
   return (
-    <div className="tabs" role="tablist" aria-label="Tools" onKeyDown={(e) => rovingKeys(e, TAB_NAMES.indexOf(tab), TAB_NAMES.length, (i) => onChange(TAB_NAMES[i]!))}>
-      {TAB_NAMES.map((name, i) => {
+    <div className="tabs" role="tablist" aria-label="Tools" onKeyDown={(e) => rovingKeys(e, names.indexOf(tab), names.length, (i) => onChange(names[i]!))}>
+      {names.map((name, i) => {
         const tool = TOOLS.find((t) => t.name === name);
         return (
           <button key={name} id={`tab-${i}`} role="tab" aria-selected={tab === name} aria-controls="panel" tabIndex={tab === name ? 0 : -1} className="tab" onClick={() => onChange(name)}>
